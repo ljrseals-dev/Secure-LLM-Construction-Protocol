@@ -1,0 +1,337 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.com/schemas/mcp-1.schema.json",
+  "title": "MCP-1 Secure LLM Construction Specification",
+  "description": "Machine-readable master construction prompt for secure large-scale language models. Unfilled slots are hard errors.",
+  "type": "object",
+  "required": [
+    "block1_identity_and_authority",
+    "block2_model_specification",
+    "block3_protection_level",
+    "block4_compute_and_attestation",
+    "block5_runtime_integrity",
+    "block6_telemetry",
+    "block7_compliance_and_privacy",
+    "block8_service_schedule_and_elevation",
+    "block9_exit_criteria_and_evidence"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "version": {
+      "type": "string",
+      "const": "1.0"
+    },
+    "block1_identity_and_authority": {
+      "type": "object",
+      "required": ["project_id", "owner_of_record", "security_approver", "data_classification", "applicable_regimes"],
+      "additionalProperties": false,
+      "properties": {
+        "project_id": { "type": "string", "minLength": 1 },
+        "owner_of_record": { "type": "string", "minLength": 1 },
+        "security_approver": { "type": "string", "minLength": 1 },
+        "data_classification": {
+          "type": "string",
+          "enum": ["public", "internal", "confidential", "regulated"]
+        },
+        "applicable_regimes": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": ["GDPR", "HIPAA", "EU-AI-ACT", "none"]
+          },
+          "minItems": 1
+        }
+      }
+    },
+    "block2_model_specification": {
+      "type": "object",
+      "required": [
+        "base_model",
+        "base_licence",
+        "parameter_count",
+        "architecture",
+        "fast_weight_layers",
+        "weight_format_in",
+        "weight_format_out"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "base_model": { "type": "string", "minLength": 1 },
+        "base_licence": { "type": "string", "minLength": 1 },
+        "parameter_count": { "type": "string", "minLength": 1 },
+        "architecture": { "type": "string", "enum": ["dense", "moe"] },
+        "fast_weight_layers": {
+          "type": "string",
+          "enum": ["none", "linear-attn", "deltanet"]
+        },
+        "weight_format_in": {
+          "type": "string",
+          "enum": ["safetensors", "other"]
+        },
+        "weight_format_out": {
+          "type": "string",
+          "const": "safetensors"
+        }
+      }
+    },
+    "block3_protection_level": {
+      "type": "object",
+      "required": [
+        "spectral_protection",
+        "encryption_at_rest",
+        "key_custody",
+        "signing",
+        "merkle_anchoring"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "spectral_protection": {
+          "type": "string",
+          "enum": ["off", "lorenc"]
+        },
+        "encryption_at_rest": {
+          "type": "string",
+          "const": "AES-256-GCM + HKDF-SHA256"
+        },
+        "key_custody": {
+          "type": "string",
+          "enum": ["kms", "hsm", "file"]
+        },
+        "signing": {
+          "type": "string",
+          "const": "OpenSSF model-signing >= 1.1.1"
+        },
+        "merkle_anchoring": {
+          "type": "string",
+          "enum": ["on", "off"]
+        }
+      }
+    },
+    "block4_compute_and_attestation": {
+      "type": "object",
+      "required": [
+        "deployment_target",
+        "tee_required",
+        "tee_technology",
+        "attestation_service",
+        "rim_source",
+        "key_release_policy"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "deployment_target": {
+          "type": "string",
+          "enum": ["cloud", "on-prem", "edge"]
+        },
+        "tee_required": {
+          "type": "string",
+          "enum": ["yes", "no"]
+        },
+        "tee_technology": {
+          "type": "string",
+          "enum": ["intel-tdx", "amd-sev-snp", "nvidia-cc"]
+        },
+        "attestation_service": {
+          "type": "string",
+          "minLength": 1
+        },
+        "rim_source": { "type": "string", "minLength": 1 },
+        "key_release_policy": {
+          "type": "string",
+          "const": "release_iff(attestation_measurement == rim)"
+        }
+      }
+    },
+    "block5_runtime_integrity": {
+      "type": "object",
+      "required": [
+        "fast_weight_guard",
+        "mac_algorithm",
+        "mac_check_interval",
+        "on_mismatch_action"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "fast_weight_guard": {
+          "type": "string",
+          "enum": ["on", "off"]
+        },
+        "mac_algorithm": {
+          "type": "string",
+          "const": "BLAKE3-keyed"
+        },
+        "mac_check_interval": {
+          "type": "string",
+          "enum": ["every_update", "every_k"]
+        },
+        "on_mismatch_action": {
+          "type": "string",
+          "const": "halt_and_attest"
+        }
+      }
+    },
+    "block6_telemetry": {
+      "type": "object",
+      "required": [
+        "layer_1_infrastructure",
+        "layer_2_behaviour",
+        "layer_3_security",
+        "retention",
+        "sink",
+        "quality_gate"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "layer_1_infrastructure": {
+          "type": "array",
+          "items": { "type": "string" },
+          "minItems": 1
+        },
+        "layer_2_behaviour": {
+          "type": "array",
+          "items": { "type": "string" },
+          "minItems": 1
+        },
+        "layer_3_security": {
+          "type": "array",
+          "items": { "type": "string" },
+          "minItems": 1
+        },
+        "retention": {
+          "type": "object",
+          "required": ["raw_prompts"],
+          "properties": {
+            "raw_prompts": {
+              "type": "string",
+              "const": "discard_after_aggregation"
+            }
+          }
+        },
+        "sink": { "type": "string", "minLength": 1 },
+        "quality_gate": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "block7_compliance_and_privacy": {
+      "type": "object",
+      "required": [
+        "data_minimisation",
+        "retention_ceiling",
+        "subject_access_path",
+        "logging_obligations",
+        "prohibited_telemetry"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "data_minimisation": {
+          "type": "string",
+          "const": "enforced at telemetry emitter"
+        },
+        "retention_ceiling": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "subject_access_path": { "type": "string", "minLength": 1 },
+        "logging_obligations": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "prohibited_telemetry": {
+          "type": "array",
+          "items": { "type": "string" },
+          "minItems": 1
+        }
+      }
+    },
+    "block8_service_schedule_and_elevation": {
+      "type": "object",
+      "required": [
+        "maintenance_windows",
+        "blackout_dates",
+        "break_glass_enabled",
+        "break_glass_authorisers",
+        "break_glass_max_ttl",
+        "break_glass_scope",
+        "break_glass_logging",
+        "auto_expiry_enforced"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "maintenance_windows": { "type": "string", "minLength": 1 },
+        "blackout_dates": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "break_glass_enabled": {
+          "type": "boolean",
+          "const": true
+        },
+        "break_glass_authorisers": {
+          "type": "object",
+          "required": ["required", "of", "named_principals"],
+          "properties": {
+            "required": { "type": "integer", "minimum": 2 },
+            "of": { "type": "integer", "minimum": 2 },
+            "named_principals": {
+              "type": "array",
+              "items": { "type": "string" },
+              "minItems": 2
+            }
+          }
+        },
+        "break_glass_max_ttl": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 60
+        },
+        "break_glass_scope": {
+          "type": "array",
+          "items": { "type": "string" },
+          "minItems": 1
+        },
+        "break_glass_logging": {
+          "type": "string",
+          "const": "append_only + off-host mirror"
+        },
+        "auto_expiry_enforced": {
+          "type": "boolean",
+          "const": true
+        }
+      }
+    },
+    "block9_exit_criteria_and_evidence": {
+      "type": "object",
+      "required": [
+        "invariant_gate",
+        "evidence_bundle",
+        "re_certification_trigger",
+        "rollback_target"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "invariant_gate": {
+          "type": "string",
+          "const": "all five must pass (Ch. 13, Thm 13.1)"
+        },
+        "evidence_bundle": {
+          "type": "string",
+          "const": "signed receipt + telemetry sample + attestation quote"
+        },
+        "re_certification_trigger": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": ["model change", "RIM change", "dependency major bump"]
+          },
+          "minItems": 1
+        },
+        "rollback_target": {
+          "type": "string",
+          "const": "last signed receipt"
+        }
+      }
+    }
+  }
+}

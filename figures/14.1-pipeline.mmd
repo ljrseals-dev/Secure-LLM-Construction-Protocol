@@ -1,0 +1,28 @@
+%% Figure 14.1 — The Eleven-Stage Secure Construction Pipeline
+flowchart LR
+  subgraph ARTIFACT["Artifact Band"]
+    S1["S1 Base selection<br/>Ch.2 / App.D"]
+    S2["S2 Spectral protection<br/>Ch.7"]
+    S3["S3 Safetensors conversion<br/>Ch.3 / 7"]
+    S4["S4 Signing + Merkle<br/>Ch.7 / App.B"]
+    S1 --> S2 --> S3 --> S4
+  end
+
+  subgraph COMPUTE["Compute Band"]
+    S5["S5 Serving topology<br/>Ch.2 / 8"]
+    S6["S6 Attestation + key release<br/>Ch.8 / App.B"]
+    S7["S7 Fast-weight guard<br/>Ch.10"]
+    S5 --> S6 --> S7
+  end
+
+  subgraph OPERATIONS["Operations Band"]
+    S8["S8 Telemetry<br/>Ch.6 / 9"]
+    S9["S9 Hardening baseline<br/>Ch.9 / 14.5"]
+    S10["S10 Maintenance protocol<br/>14.6"]
+    S11["S11 Invariant gate<br/>Ch.13"]
+    S8 --> S9 --> S10 --> S11
+  end
+
+  S4 --> S5
+  S7 --> S8
+  S11 -.->|"re-certification<br/>on model / RIM change"| S1

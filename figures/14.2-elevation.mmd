@@ -1,0 +1,20 @@
+%% Figure 14.2 — Elevation State Machine
+stateDiagram-v2
+  [*] --> NORMAL
+
+  NORMAL --> SCHEDULED_RELAXED : window predicate
+  NORMAL --> BREAK_GLASS_ACTIVE : dual auth + scope ok
+  NORMAL --> READ_ONLY_DIAG : authenticated diagnostic
+
+  SCHEDULED_RELAXED --> NORMAL : window closes (auto)
+  BREAK_GLASS_ACTIVE --> NORMAL : TTL expiry (mandatory)
+
+  NORMAL --> QUARANTINE : invariant violation
+  SCHEDULED_RELAXED --> QUARANTINE : invariant violation
+  BREAK_GLASS_ACTIVE --> QUARANTINE : invariant violation
+  READ_ONLY_DIAG --> QUARANTINE : invariant violation
+
+  note right of BREAK_GLASS_ACTIVE
+    Invariants 1–3 remain
+    verified at all times
+  end note

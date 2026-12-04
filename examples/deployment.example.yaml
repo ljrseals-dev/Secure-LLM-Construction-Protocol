@@ -1,0 +1,107 @@
+# Example MCP-1 deployment manifest (v1.0)
+# Fill every {{SLOT}} before instantiation. Unfilled slots are hard errors.
+
+version: "1.0"
+
+block1_identity_and_authority:
+  project_id: "acme-secure-llm-prod-2026"
+  owner_of_record: "platform-engineering@acme.example"
+  security_approver: "security-office@acme.example"   # must differ from owner
+  data_classification: "confidential"
+  applicable_regimes:
+    - "GDPR"
+    - "EU-AI-ACT"
+
+block2_model_specification:
+  base_model: "meta-llama/Llama-3.1-70B-Instruct"
+  base_licence: "Llama 3.1 Community License"
+  parameter_count: "70B"
+  architecture: "dense"
+  fast_weight_layers: "none"
+  weight_format_in: "safetensors"
+  weight_format_out: "safetensors"
+
+block3_protection_level:
+  spectral_protection: "lorenc"
+  encryption_at_rest: "AES-256-GCM + HKDF-SHA256"
+  key_custody: "hsm"
+  signing: "OpenSSF model-signing >= 1.1.1"
+  merkle_anchoring: "on"
+
+block4_compute_and_attestation:
+  deployment_target: "on-prem"
+  tee_required: "yes"
+  tee_technology: "intel-tdx"
+  attestation_service: "NRAS"
+  rim_source: "s3://acme-rim-bucket/llama-3.1-70b-v1.rim.signed"
+  key_release_policy: "release_iff(attestation_measurement == rim)"
+
+block5_runtime_integrity:
+  fast_weight_guard: "on"
+  mac_algorithm: "BLAKE3-keyed"
+  mac_check_interval: "every_update"
+  on_mismatch_action: "halt_and_attest"
+
+block6_telemetry:
+  layer_1_infrastructure:
+    - "latency"
+    - "memory"
+    - "gpu_ecc"
+    - "kv_cache_utilisation"
+  layer_2_behaviour:
+    - "routing_entropy"
+    - "logprob_divergence"
+    - "tool_call_anomaly"
+  layer_3_security:
+    - "weight_hash_verified"
+    - "mac_chain_status"
+    - "egress_anomaly"
+  retention:
+    raw_prompts: "discard_after_aggregation"
+  sink: "https://siem.acme.example/ingest/v1"
+  quality_gate: "drop_on(missing_timestamp | implausible_latency)"
+
+block7_compliance_and_privacy:
+  data_minimisation: "enforced at telemetry emitter"
+  retention_ceiling: 90
+  subject_access_path: "https://privacy.acme.example/dsar"
+  logging_obligations:
+    - "GDPR Art. 30 processing records"
+    - "EU AI Act high-risk logging"
+  prohibited_telemetry:
+    - "prompt content"
+    - "credential material"
+    - "PII beyond schema"
+
+block8_service_schedule_and_elevation:
+  maintenance_windows: "0 2 * * 0 Europe/London"   # Sundays 02:00 UTC+0
+  blackout_dates:
+    - "2026-12-24"
+    - "2026-12-25"
+    - "2026-12-31"
+    - "2027-01-01"
+  break_glass_enabled: true
+  break_glass_authorisers:
+    required: 2
+    of: 5
+    named_principals:
+      - "alice@acme.example"
+      - "bob@acme.example"
+      - "carol@acme.example"
+      - "dave@acme.example"
+      - "eve@acme.example"
+  break_glass_max_ttl: 30
+  break_glass_scope:
+    - "telemetry_sampling_rate"
+    - "kv_cache_eviction_policy"
+  break_glass_logging: "append_only + off-host mirror"
+  auto_expiry_enforced: true
+
+block9_exit_criteria_and_evidence:
+  invariant_gate: "all five must pass (Ch. 13, Thm 13.1)"
+  evidence_bundle: "signed receipt + telemetry sample + attestation quote"
+  re_certification_trigger:
+    - "model change"
+    - "RIM change"
+    - "dependency major bump"
+  rollback_target: "last signed receipt"
